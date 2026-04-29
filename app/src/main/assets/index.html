@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#051c46">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, Arial, sans-serif;
+  background: #0e1422;
+  color: #e8edf5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  border-bottom: 0.5px solid #1a2540;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  background: #051c46;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #c8d8f0;
+  flex-shrink: 0;
+}
+
+.header-text { flex: 1; }
+.header-title { font-size: 17px; font-weight: 600; color: #e8edf5; }
+.header-sub { font-size: 12px; color: #3a4a6a; margin-top: 2px; }
+
+.content {
+  flex: 1;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabs {
+  display: flex;
+  background: #0a101d;
+  border-radius: 12px;
+  padding: 4px;
+  border: 0.5px solid #1a2540;
+}
+
+.tab {
+  flex: 1;
+  padding: 11px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 9px;
+  color: #3a4a6a;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  user-select: none;
+}
+
+.tab.active {
+  background: #051c46;
+  color: #c8d8f0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  background: #0a101d;
+  border-radius: 14px;
+  padding: 14px;
+  border: 0.5px solid #1a2540;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field-label {
+  font-size: 11px;
+  color: #3a4a6a;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.field input {
+  width: 100%;
+  font-size: 26px;
+  font-weight: 500;
+  color: #e8edf5;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.field-unit {
+  font-size: 11px;
+  color: #263050;
+  margin-top: 4px;
+}
+
+.result {
+  background: #051c46;
+  border-radius: 18px;
+  padding: 24px 20px;
+  border: 0.5px solid #0d3080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.result-label {
+  font-size: 11px;
+  color: rgba(200,216,240,0.45);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.result-value {
+  font-size: 54px;
+  font-weight: 700;
+  color: #e8edf5;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.result-unit {
+  font-size: 14px;
+  color: rgba(200,216,240,0.45);
+  margin-top: 8px;
+}
+
+.result-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.07);
+  color: rgba(200,216,240,0.4);
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">QH</div>
+  <div class="header-text">
+    <div class="header-title">Produzione PRO</div>
+    <div class="header-sub">Calcolo quintali / ora</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="tabs">
+    <div class="tab active" id="tabDiretto">Diretto</div>
+    <div class="tab" id="tabInverso">Inverso</div>
+  </div>
+
+  <div class="grid">
+    <div class="field" id="fieldTazze">
+      <div class="field-label">Tazze / sec</div>
+      <input id="tazze" type="number" inputmode="decimal" placeholder="0">
+      <div class="field-unit">tazze</div>
+    </div>
+
+    <div class="field" id="fieldQuintali" style="display:none;">
+      <div class="field-label">Target Q/h</div>
+      <input id="quintali" type="number" inputmode="decimal" placeholder="0">
+      <div class="field-unit">quintali/ora</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Riempimento</div>
+      <input id="riempimento" type="number" inputmode="decimal" placeholder="0">
+      <div class="field-unit">%</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="field">
+      <div class="field-label">N. linee</div>
+      <input id="linee" type="number" inputmode="numeric" placeholder="0">
+      <div class="field-unit">linee</div>
+    </div>
+
+    <div class="field">
+      <div class="field-label">Peso medio</div>
+      <input id="peso" type="number" inputmode="decimal" placeholder="0">
+      <div class="field-unit">grammi</div>
+    </div>
+  </div>
+
+  <div class="result">
+    <div class="result-label">Produzione</div>
+    <div class="result-value" id="risultato">0.00</div>
+    <div class="result-unit" id="risultatoUnit">quintali / ora</div>
+    <div class="result-badge" id="risultatoBadge">modalità diretta</div>
+  </div>
+
+</div>
+
+<script>
+let modo = "diretto";
+
+document.getElementById("tabDiretto").onclick = () => { modo = "diretto"; aggiornaUI(); };
+document.getElementById("tabInverso").onclick = () => { modo = "inverso"; aggiornaUI(); };
+
+function aggiornaUI() {
+  document.getElementById("tabDiretto").classList.toggle("active", modo === "diretto");
+  document.getElementById("tabInverso").classList.toggle("active", modo === "inverso");
+  document.getElementById("fieldTazze").style.display = modo === "diretto" ? "flex" : "none";
+  document.getElementById("fieldQuintali").style.display = modo === "inverso" ? "flex" : "none";
+  document.getElementById("risultatoBadge").textContent = modo === "diretto" ? "modalità diretta" : "modalità inversa";
+  calcola();
+}
+
+function calcola() {
+  const t = parseFloat(document.getElementById("tazze").value) || 0;
+  const q = parseFloat(document.getElementById("quintali").value) || 0;
+  const r = parseFloat(document.getElementById("riempimento").value) || 0;
+  const l = parseFloat(document.getElementById("linee").value) || 0;
+  const p = parseFloat(document.getElementById("peso").value) || 0;
+  const pesoKg = p / 1000;
+
+  if (modo === "diretto") {
+    const kg_h = t * 3600 * l * (r / 100) * pesoKg;
+    const q_h = kg_h / 100;
+    document.getElementById("risultato").textContent = q_h.toFixed(2);
+    document.getElementById("risultatoUnit").textContent = "quintali / ora";
+  } else {
+    const tazze = (q * 100) / (3600 * l * (r / 100) * pesoKg);
+    document.getElementById("risultato").textContent = isFinite(tazze) ? tazze.toFixed(2) : "0.00";
+    document.getElementById("risultatoUnit").textContent = "tazze / sec";
+  }
+}
+
+document.querySelectorAll("input").forEach(i => i.addEventListener("input", calcola));
+aggiornaUI();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
