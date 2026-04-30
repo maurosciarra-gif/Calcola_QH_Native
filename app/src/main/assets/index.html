@@ -83,7 +83,6 @@ body {
   gap: 10px;
 }
 
-/* CAMPO INPUT - molto più visibile */
 .field {
   background: #1c2640;
   border-radius: 14px;
@@ -98,6 +97,33 @@ body {
 .field:focus-within {
   border-color: #5b7fc4;
   background: #1f2d50;
+}
+
+/* Campo collegato RPM/Tazze — bordo verde per distinguerli */
+.field.linked {
+  border-color: #1a3a5c;
+  background: #141e30;
+}
+.field.linked:focus-within {
+  border-color: #3a7abf;
+  background: #162240;
+}
+
+.linked-label {
+  font-size: 10px;
+  color: #3a6a9a;
+  text-align: center;
+  margin-bottom: 4px;
+  font-style: italic;
+}
+
+.section-title {
+  font-size: 11px;
+  color: #3a4a6a;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  padding: 4px 0 0 2px;
 }
 
 .field-label {
@@ -122,14 +148,9 @@ body {
   -moz-appearance: textfield;
 }
 
-.field input::placeholder {
-  color: #2e3f6a;
-}
-
+.field input::placeholder { color: #2e3f6a; }
 .field input::-webkit-outer-spin-button,
-.field input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-}
+.field input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
 .field-unit {
   font-size: 11px;
@@ -138,7 +159,20 @@ body {
   font-weight: 500;
 }
 
-/* CARD RISULTATO */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1a2540;
+  font-size: 11px;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 0.5px;
+  background: #1a2540;
+}
+
 .result {
   background: #051c46;
   border-radius: 18px;
@@ -203,34 +237,50 @@ body {
     <div class="tab" id="tabInverso">Inverso</div>
   </div>
 
+  <!-- SEZIONE VELOCITÀ: RPM + Tazze/sec collegati -->
+  <div class="section-title">Velocità calibratrice</div>
   <div class="grid">
-    <div class="field" id="fieldTazze">
+    <div class="field linked">
+      <div class="field-label">RPM</div>
+      <input id="rpm" type="number" inputmode="decimal" placeholder="0">
+      <div class="field-unit">giri/min</div>
+    </div>
+
+    <div class="field linked">
       <div class="field-label">Tazze / sec</div>
       <input id="tazze" type="number" inputmode="decimal" placeholder="0">
       <div class="field-unit">tazze</div>
     </div>
+  </div>
 
-    <div class="field" id="fieldQuintali" style="display:none;">
-      <div class="field-label">Target Q/h</div>
+  <!-- SEZIONE TARGET (solo modalità inversa) -->
+  <div id="fieldQuintaliWrap" style="display:none;">
+    <div class="section-title">Target</div>
+    <div class="field" style="margin-top:8px;">
+      <div class="field-label">Quintali / ora (target)</div>
       <input id="quintali" type="number" inputmode="decimal" placeholder="0">
       <div class="field-unit">quintali/ora</div>
     </div>
+  </div>
 
+  <!-- SEZIONE PARAMETRI -->
+  <div class="section-title">Parametri</div>
+  <div class="grid">
     <div class="field">
       <div class="field-label">Riempimento</div>
       <input id="riempimento" type="number" inputmode="decimal" placeholder="0">
       <div class="field-unit">%</div>
     </div>
-  </div>
 
-  <div class="grid">
     <div class="field">
       <div class="field-label">N. linee</div>
       <input id="linee" type="number" inputmode="numeric" placeholder="0">
       <div class="field-unit">linee</div>
     </div>
+  </div>
 
-    <div class="field">
+  <div class="grid">
+    <div class="field" style="grid-column: 1 / -1;">
       <div class="field-label">Peso medio</div>
       <input id="peso" type="number" inputmode="decimal" placeholder="0">
       <div class="field-unit">grammi</div>
@@ -248,6 +298,38 @@ body {
 
 <script>
 let modo = "diretto";
+let aggiornandoRpm = false;
+let aggiornandoTazze = false;
+
+// RPM → Tazze/sec: 600 rpm = 10 tazze/sec → 1 rpm = 10/600 = 1/60
+document.getElementById("rpm").addEventListener("input", function() {
+  if (aggiornandoTazze) return;
+  aggiornandoRpm = true;
+  const rpm = parseFloat(this.value);
+  const tazzeInput = document.getElementById("tazze");
+  if (!isNaN(rpm) && rpm > 0) {
+    tazzeInput.value = (rpm / 60).toFixed(3);
+  } else {
+    tazzeInput.value = "";
+  }
+  aggiornandoRpm = false;
+  calcola();
+});
+
+// Tazze/sec → RPM
+document.getElementById("tazze").addEventListener("input", function() {
+  if (aggiornandoRpm) return;
+  aggiornandoTazze = true;
+  const tazze = parseFloat(this.value);
+  const rpmInput = document.getElementById("rpm");
+  if (!isNaN(tazze) && tazze > 0) {
+    rpmInput.value = (tazze * 60).toFixed(1);
+  } else {
+    rpmInput.value = "";
+  }
+  aggiornandoTazze = false;
+  calcola();
+});
 
 document.getElementById("tabDiretto").onclick = () => { modo = "diretto"; aggiornaUI(); };
 document.getElementById("tabInverso").onclick = () => { modo = "inverso"; aggiornaUI(); };
@@ -255,8 +337,7 @@ document.getElementById("tabInverso").onclick = () => { modo = "inverso"; aggior
 function aggiornaUI() {
   document.getElementById("tabDiretto").classList.toggle("active", modo === "diretto");
   document.getElementById("tabInverso").classList.toggle("active", modo === "inverso");
-  document.getElementById("fieldTazze").style.display = modo === "diretto" ? "flex" : "none";
-  document.getElementById("fieldQuintali").style.display = modo === "inverso" ? "flex" : "none";
+  document.getElementById("fieldQuintaliWrap").style.display = modo === "inverso" ? "block" : "none";
   document.getElementById("risultatoBadge").textContent = modo === "diretto" ? "modalità diretta" : "modalità inversa";
   calcola();
 }
@@ -281,7 +362,12 @@ function calcola() {
   }
 }
 
-document.querySelectorAll("input").forEach(i => i.addEventListener("input", calcola));
+document.querySelectorAll("input").forEach(i => {
+  if (i.id !== "rpm" && i.id !== "tazze") {
+    i.addEventListener("input", calcola);
+  }
+});
+
 aggiornaUI();
 
 if ('serviceWorker' in navigator) {
