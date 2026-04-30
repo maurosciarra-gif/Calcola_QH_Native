@@ -83,39 +83,47 @@ body {
   gap: 10px;
 }
 
+/* CAMPO INPUT - molto più visibile */
 .field {
-  background: #0a101d;
+  background: #1c2640;
   border-radius: 14px;
   padding: 14px;
-  border: 0.5px solid #1a2540;
+  border: 1.5px solid #2e3f6a;
   display: flex;
   flex-direction: column;
   align-items: center;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
 }
 
-.field.full {
-  grid-column: 1 / -1;
+.field:focus-within {
+  border-color: #5b7fc4;
+  background: #1f2d50;
 }
 
 .field-label {
   font-size: 11px;
-  color: #3a4a6a;
+  color: #7a9acc;
   text-transform: uppercase;
   letter-spacing: 0.8px;
   margin-bottom: 8px;
   text-align: center;
+  font-weight: 600;
 }
 
 .field input {
   width: 100%;
-  font-size: 26px;
-  font-weight: 500;
-  color: #e8edf5;
+  font-size: 28px;
+  font-weight: 600;
+  color: #ffffff;
   background: transparent;
   border: none;
   outline: none;
   text-align: center;
   -moz-appearance: textfield;
+}
+
+.field input::placeholder {
+  color: #2e3f6a;
 }
 
 .field input::-webkit-outer-spin-button,
@@ -125,20 +133,23 @@ body {
 
 .field-unit {
   font-size: 11px;
-  color: #263050;
+  color: #4a6090;
   margin-top: 4px;
+  font-weight: 500;
 }
 
+/* CARD RISULTATO */
 .result {
   background: #051c46;
   border-radius: 18px;
   padding: 24px 20px;
-  border: 0.5px solid #0d3080;
+  border: 1.5px solid #0d3080;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   margin-top: 4px;
+  box-shadow: 0 4px 20px rgba(5,28,70,0.5);
 }
 
 .result-label {
@@ -147,12 +158,13 @@ body {
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 8px;
+  font-weight: 600;
 }
 
 .result-value {
-  font-size: 54px;
+  font-size: 58px;
   font-weight: 700;
-  color: #e8edf5;
+  color: #ffffff;
   line-height: 1;
   letter-spacing: -1px;
 }
